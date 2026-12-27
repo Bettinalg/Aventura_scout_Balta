@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4a38">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
+<title>Fogón de claves</title>
+<meta name="claude:search" content="Juego scout en español para aprender claves y jugar por patrullas. Incluye Morse, Murciélago, Cenit Polar, César y números, un taller de mensajes secretos, desafío del día, transmisión con luz y sonido, y juego de Kim.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Space+Mono:wght@700&display=swap">
+<style>
+/* Layout: una columna tipo cuaderno de campamento, pestañas fijas abajo */
+:root{--bg:#e9ede3;--card:#f9faf4;--fg:#1c2b24;--soft:#55675c;--line:#c3cdbd;--accent:#b8401c;--onaccent:#fff;--pine:#1f4a38;--ok:#26733f;--bad:#a8262f;
+--disp:'Bricolage Grotesque',system-ui,sans-serif;--body:'Alegreya Sans',system-ui,sans-serif;--mono:'Space Mono',ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a17;--card:#182621;--fg:#eaf0e4;--soft:#9db0a3;--line:#2e443a;--accent:#f4a63a;--onaccent:#20150a;--pine:#8fcbaa;--ok:#77d391;--bad:#ff8a8a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a17;--card:#182621;--fg:#eaf0e4;--soft:#9db0a3;--line:#2e443a;--accent:#f4a63a;--onaccent:#20150a;--pine:#8fcbaa;--ok:#77d391;--bad:#ff8a8a;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+label.row{flex-direction:row}
+body{background:var(--bg);color:var(--fg);font:17px/1.45 var(--body)}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 100px}
+h1,h2,h3{font-family:var(--disp);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:2.1rem}h2{font-size:1.5rem}h3{font-size:1.15rem}
+p{margin:0}.soft{color:var(--soft)}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tape{font-family:var(--mono);color:var(--accent);letter-spacing:.12em;font-size:.95rem}
+button,select,input,textarea{font:inherit;color:var(--fg)}
+button{cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:9px 14px;font-weight:800}
+button.go{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+button[aria-pressed="true"]{border-color:var(--pine);box-shadow:inset 0 0 0 2px var(--pine)}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--pine);outline-offset:2px}
+input,textarea,select{width:100%;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:10px}
+textarea{min-height:90px;resize:vertical}
+label{font-weight:800;display:flex;flex-direction:column;gap:4px}
+.menu button{display:block;width:100%;text-align:left;padding:14px 16px}
+.menu small{display:block;font-weight:400;color:var(--soft);font-size:.95rem}
+.secret{font-family:var(--mono);font-size:1.45rem;text-align:center;overflow-wrap:anywhere;padding:12px 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ok{color:var(--ok);font-weight:800}.bad{color:var(--bad);font-weight:800}
+button.right{border-color:var(--ok);color:var(--ok)}button.wrong{border-color:var(--bad);color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;font-family:var(--mono);font-size:.9rem}
+.grid span{border-bottom:1px solid var(--line);padding:4px 0}
+.objs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.objs span{font-size:2.3rem;background:var(--bg);border-radius:10px;padding:8px}
+.objs button{padding:8px 2px;font-size:.95rem;overflow-wrap:anywhere}.objs b{display:block;font-size:1.8rem}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+nav a{text-align:center;text-decoration:none;color:var(--soft);font-weight:800;padding:8px 0;border-radius:8px}
+nav a[aria-current]{color:var(--accent)}
+#flash{position:fixed;inset:0;z-index:20;background:#000;display:flex;align-items:flex-end;justify-content:center;padding:calc(24px + env(safe-area-inset-bottom,0px)) 16px}
+#flash.on{background:#fff}
+#flash button{background:#333;color:#fff;border-color:#777}
+
+body{font-size:17px}
+.card{border-width:2px;box-shadow:0 4px 0 var(--line)}
+button{transition:transform .1s}button:active:not(:disabled){transform:scale(.95)}
+.scene{width:100%;border-radius:18px;display:block}
+.fire{transform-origin:0 0;animation:fl .7s ease-in-out infinite alternate}@keyframes fl{to{transform:scale(1.12,.9)}}
+.tile{display:block;text-align:center;border:0;border-radius:16px;padding:14px 8px;color:#fff;font-weight:800;text-decoration:none;box-shadow:0 4px 0 #0004}
+.tile small{font-weight:500;color:#fff}.tile.big{padding:18px;font-size:1.25rem;width:100%}
+.t0{background:#b9541a}.t1{background:#2e7040}.t2{background:#1f6f94}.t3{background:#7a4a96}
+button.tile[aria-pressed="true"]{box-shadow:0 0 0 4px var(--fg)}button.tile[aria-pressed="false"]{opacity:.75}
+.ico{display:block;font-size:2.4rem}
+.bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#f2c230,#e8772e)}
+.medals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}.medal svg{width:70px;max-width:100%}.medal small{display:block;line-height:1.2}.medal.off{filter:grayscale(1);opacity:.45}
+nav a{font-size:.8rem}nav a span{display:block;font-size:1.3rem}nav a[aria-current]{background:var(--bg)}
+.conf{position:fixed;top:-30px;z-index:30;pointer-events:none;font-style:normal;animation:fall 1.7s ease-in forwards}@keyframes fall{to{transform:translateY(105vh) rotate(420deg);opacity:.2}}
+.toast{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top,0px));z-index:31;background:#1f4a38;color:#fff;border-radius:12px;padding:12px;text-align:center;font-weight:800}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.fly{position:fixed;z-index:25;font-size:36px;font-style:normal;pointer-events:none;transition:transform .55s ease-in}
+.pack{position:relative;width:min(100%,280px);margin:0 auto}.pack svg{width:100%;display:block}
+#in{position:absolute;left:19%;right:19%;top:37%;bottom:9%;display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;overflow:auto}
+#in button{background:none;border:0;padding:1px;font-size:1.35rem}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.shelf button{font-size:.85rem;font-weight:500;padding:8px 4px;line-height:1.15;overflow-wrap:anywhere}.shelf span{display:block;font-size:2rem}
+.pad{display:grid;grid-template-columns:repeat(3,70px);justify-content:center;gap:8px}.pad button{font-size:1.5rem}.pad [data-d="0"]{grid-column:2}.pad [data-d="3"]{grid-column:1}
+.canvas,.mini{background:#fffdf5;border:2px dashed #b08a5a;border-radius:16px}.canvas svg{width:100%;display:block}.mini{margin:8px 0}.mini svg{width:150px;display:block;margin:auto}
+.sw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.sw button{aspect-ratio:1;padding:0;border-radius:50%;border-color:#777}.sw button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--fg)}
+.map{width:100%}.post{cursor:pointer}
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fig{margin:0;background:#fff;color:#222;border-radius:10px;padding:5px;box-shadow:0 3px 0 #0003;text-align:center;font-size:.8rem;font-weight:800;min-width:0;overflow-wrap:anywhere}.fig .ph{background:#e4efd6}.fig.empty{background:transparent;color:var(--soft);border:2px dashed var(--line);box-shadow:none}.fig.empty .ph{background:none}.fig.new{animation:pop .6s}@keyframes pop{0%{transform:scale(.3) rotate(-12deg)}70%{transform:scale(1.1)}}
+.spec{padding:8px;min-width:0;overflow-wrap:anywhere}.ph{aspect-ratio:4/3;background:var(--bg);border-radius:10px;overflow:hidden;display:grid;place-items:center;font-size:3rem}.ph img,.ph svg{width:100%;height:100%;object-fit:cover}.card img{border-radius:10px}.card a{color:var(--accent);font-weight:800}
+@media (prefers-reduced-motion:reduce){.fire,.shake{animation:none}}
+</style>
+
+<div class="wrap"><main id="app" class="stack"></main></div>
+<nav id="nav"><a href="#base"><span>🔥</span>Base</a><a href="#juegos"><span>🎮</span>Juegos</a><a href="#balta"><span>🌿</span>Balta</a><a href="#campa"><span>🏕️</span>Campa</a><a href="#aves"><span>🐦</span>Aves</a><a href="#claves"><span>🗝️</span>Claves</a></nav>
+<div id="flash" hidden><button id="stop">Detener</button></div>
+
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+const ABC='ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.','Ñ':'--.--',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.'};
+const UNMORSE=Object.fromEntries(Object.entries(MORSE).map(([k,v])=>[v,k]));
+const clean=t=>t.toUpperCase().replace(/Ñ/g,'\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\u0001/g,'Ñ');
+const swap=(t,pairs)=>[...t].map(c=>pairs[c]??c).join('');
+const MUR={},RUM={};[...'MURCIELAGO'].forEach((l,i)=>{MUR[l]=String(i);RUM[i]=l});
+const CEN={};['CP','EO','NL','IA','TR'].forEach(([a,b])=>{CEN[a]=b;CEN[b]=a});
+const shift=(t,n)=>[...t].map(c=>{const i=ABC.indexOf(c);return i<0?c:ABC[(i+n+27)%27]}).join('');
+const CLAVES={
+ morse:{name:'Morse',tip:'Punto y raya. Las letras se separan con espacio y las palabras con /.',
+  enc:t=>t.split(/\s+/).map(w=>[...w].map(c=>MORSE[c]).filter(Boolean).join(' ')).join(' / '),
+  dec:t=>t.replace(/[·•]/g,'.').replace(/[–—_]/g,'-').trim().split(/\s*\/\s*/).map(w=>w.split(/\s+/).map(s=>UNMORSE[s]||'?').join('')).join(' ')},
+ murcielago:{name:'Murciélago',tip:'Las letras de MURCIELAGO se cambian por los números del 0 al 9.',enc:t=>swap(t,MUR),dec:t=>swap(t,RUM)},
+ cenit:{name:'Cenit Polar',tip:'Se cambian entre sí C↔P, E↔O, N↔L, I↔A, T↔R.',enc:t=>swap(t,CEN),dec:t=>swap(t,CEN)},
+ cesar:{name:'César +3',tip:'Cada letra avanza 3 lugares en el abecedario: A→D.',enc:t=>shift(t,3),dec:t=>shift(t,-3)},
+ numeros:{name:'Números',tip:'A=1, B=2 … Z=27 (la Ñ es 15). Guiones entre letras y / entre palabras.',
+  enc:t=>t.split(/\s+/).map(w=>[...w].map(c=>ABC.indexOf(c)+1).filter(n=>n>0).join('-')).join(' / '),
+  dec:t=>t.trim().split(/\s*\/\s*/).map(w=>w.split(/[-\s]+/).map(n=>ABC[n-1]||'?').join('')).join(' ')}
+};
+const WORDS='FOGATA CARPA MOCHILA BRUJULA PATRULLA SENDERO LINTERNA NUDO MASTIL BANDERA CAMPAMENTO PROMESA MAPA CANTIMPLORA AVENTURA RASTRO SILBATO PAÑUELO BOSQUE ESTRELLA MONTAÑA RIO AMISTAD SERVICIO LEÑA REFUGIO HUELLA CANCION TOTEM SOGA'.split(' ');
+const SHORT='SOL LUZ RIO SUR PAN MAR FIN SOS OK VEN'.split(' ');
+
+/* estado guardado en este equipo */
+let S={pts:0,streak:0,last:'',done:'',badges:[],level:'scout',packed:{},extra:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('fogon')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('fogon',JSON.stringify(S))}catch(e){}};
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const RANKS=[[0,'Pichón'],[100,'Explorador'],[300,'Rastreador'],[700,'Pionero'],[1500,'Guía del fogón']];
+const rank=()=>[...RANKS].reverse().find(r=>S.pts>=r[0])[1];
+const BADGES={diario:'Primer desafío del día',carrera:'Carrera perfecta',oido:'Oído de radio',kim:'Ojo de Kim',constancia:'3 días seguidos',tesoro:'Buscatesoros',mochila:'Mochila lista',laberinto:'Rastreador',pintor:'Artista de campo',balta:'Explorador del Balta',pajaros:'Ojo de pájaro',naturalista:'Naturalista',album:'Álbum completo'};
+const badge=b=>{if(!S.badges.includes(b)){S.badges.push(b);save();toast('🏅 Nueva insignia: '+BADGES[b]);good(true)}};
+const add=n=>{S.pts+=n;save()};
+const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const view=h=>{app.innerHTML=h;scrollTo(0,0)};
+const on=(sel,fn)=>app.querySelectorAll(sel).forEach(e=>e.onclick=()=>fn(e));
+
+const LEVELS={
+ manada:{name:'Manada',age:'7 a 10 años',keys:['murcielago','numeros'],n:6,kim:4,time:0,stations:4},
+ scout:{name:'Scout',age:'10 a 14 años',keys:['murcielago','numeros','cenit','morse'],n:10,kim:6,time:0,stations:6},
+ raiders:{name:'Raiders',age:'14 a 17 años',keys:Object.keys(CLAVES),n:10,kim:8,time:30,stations:7},
+ rovers:{name:'Rovers',age:'17 a 21 años',keys:Object.keys(CLAVES),n:12,kim:9,time:20,stations:8}};
+const lv=()=>LEVELS[S.level]||LEVELS.scout;
+
+/* transmisión */
+let run=0,ac=null,timers=[];
+const later=(fn,ms)=>timers.push(setTimeout(fn,ms));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function stop(){run++;$('#flash').hidden=true;$('#flash').classList.remove('on')}
+$('#stop').onclick=stop;
+async function transmit(text,{light=true,sound=true,unit=200}={}){
+ stop();const me=run,f=$('#flash');
+ if(sound){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){ac=null}}
+ if(light){f.hidden=false;await wait(700)}
+ for(const c of clean(text)){
+  if(me!==run)return;
+  if(c===' '){await wait(unit*4);continue}
+  for(const s of MORSE[c]||''){
+   if(me!==run)return;
+   const dur=unit*(s==='.'?1:3);let o=null;
+   if(sound&&ac){o=ac.createOscillator();const g=ac.createGain();g.gain.value=.25;o.frequency.value=640;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+dur/1000)}
+   if(light)f.classList.add('on');
+   await wait(dur);f.classList.remove('on');await wait(unit);
+  }
+  await wait(unit*2);
+ }
+ if(me===run&&light){await wait(500);if(me===run)stop()}
+}
+
+/* pantallas */
+function taller(){
+ view(`<h2>Taller de mensajes</h2><section class="card stack">
+ <label>Clave<select id="k">${Object.entries(CLAVES).map(([k,c])=>`<option value="${k}">${c.name}</option>`).join('')}</select></label>
+ <label>Mensaje<textarea id="in" placeholder="Nos vemos en el mástil"></textarea></label>
+ <div class="row"><button class="go" id="enc">Cifrar</button><button id="dec">Descifrar</button></div>
+ <div class="secret" id="out" aria-live="polite"></div>
+ <div class="row"><button id="copy">Copiar resultado</button></div><p id="msg" class="soft"></p></section>
+ <section class="card stack"><h3>Transmitir en Morse</h3><p class="soft">Manda el texto de arriba sin cifrar. La pantalla destella: avisá antes si alguien es sensible a las luces.</p>
+ <div class="row"><button id="lu" class="go">Con luz y sonido</button><button id="so">Solo sonido</button></div></section>`);
+ const go=m=>{const t=$('#in').value.trim();$('#out').textContent=t?CLAVES[$('#k').value][m](clean(t)):'';$('#msg').textContent=t?'':'Primero escribí un mensaje.'};
+ $('#enc').onclick=()=>go('enc');$('#dec').onclick=()=>go('dec');
+ $('#copy').onclick=()=>{const t=$('#out').textContent;if(!t)return;const fail=()=>{getSelection().selectAllChildren($('#out'));$('#msg').textContent='Mantené apretado el texto para copiarlo.'};
+  navigator.clipboard?navigator.clipboard.writeText(t).then(()=>$('#msg').textContent='Copiado.',fail):fail()};
+ const tx=light=>{const t=$('#in').value.trim();if(t)transmit(t,{light});else $('#msg').textContent='Primero escribí un mensaje.'};
+ $('#lu').onclick=()=>tx(true);$('#so').onclick=()=>tx(false);
+}
+
+function carrera(){
+ view(`<h2>Carrera de claves</h2><p class="soft">Rama ${lv().name}: ${lv().n} mensajes${lv().time?`, ${lv().time} segundos cada uno`:''}. Elegí la clave. Tené a mano la pestaña Claves si la estás aprendiendo.</p><div class="stack">
+ ${lv().keys.map(k=>`<button data-k="${k}">${CLAVES[k].name}</button>`).join('')}<button class="go" data-k="mix">Todas mezcladas</button></div>`);
+ on('[data-k]',b=>{const sel=b.dataset.k,L=lv();let n=0,hits=0,combo=0,score=0;const words=shuffle(WORDS).slice(0,L.n);
+  const next=()=>{if(n===L.n){if(hits===L.n)badge('carrera');
+    view(`<section class="card stack"><h2>${hits} de ${L.n}</h2><p>Sumaste ${score} puntos.</p><button class="go" id="a">Jugar de nuevo</button><button id="b">Volver a juegos</button></section>`);
+    $('#a').onclick=carrera;$('#b').onclick=juegos;return}
+   const w=words[n],c=CLAVES[sel==='mix'?pick(L.keys):sel];
+   const opts=shuffle([w,...shuffle(WORDS.filter(x=>x!==w)).sort((a,z)=>Math.abs(a.length-w.length)-Math.abs(z.length-w.length)).slice(0,3)]);
+   view(`<p class="soft">Mensaje ${n+1} de ${L.n} · ${score} puntos</p><section class="card"><h3>${c.name}</h3><div class="secret">${esc(c.enc(w))}</div></section>
+   <div class="opts">${opts.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div><p id="msg" aria-live="polite"></p>`);
+   let answered=false;const screen=app.firstChild;
+   const answer=o=>{if(answered||app.firstChild!==screen)return;answered=true;app.querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(x.dataset.o===w)x.classList.add('right')});
+    if(o&&o.dataset.o===w){combo++;hits++;const p=10+Math.min(combo-1,5)*2;score+=p;add(p);$('#msg').innerHTML=`<span class="ok">Bien, +${p}</span>`}
+    else{combo=0;o?.classList.add('wrong');$('#msg').innerHTML=`<span class="bad">Era ${w}</span>`}
+    n++;later(()=>{if(app.firstChild===screen)next()},1300)};
+   on('[data-o]',answer);if(L.time)later(()=>answer(null),L.time*1000);
+  };next()});
+}
+
+function oido(){
+ let level='letra',target,row=0;
+ view(`<h2>Oído de radio</h2><div class="row"><button data-l="letra" aria-pressed="true">Letras</button><button data-l="corta" aria-pressed="false">Palabras cortas</button></div>
+ <section class="card stack"><div class="row"><button class="go" id="play">Escuchar</button><label class="row"><input type="checkbox" id="luz" style="width:auto"> Con luz</label></div>
+ <form id="f" class="stack"><label>¿Qué escuchaste?<input id="ans" autocomplete="off" autocapitalize="characters"></label><button>Comprobar</button></form><p id="msg" aria-live="polite"></p></section>`);
+ const fresh=()=>{target=level==='letra'?pick([...'EISHTMOANRDUK']):pick(SHORT);$('#ans').value=''};fresh();
+ on('[data-l]',b=>{level=b.dataset.l;app.querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#msg').textContent='';fresh()});
+ $('#play').onclick=()=>transmit(target,{light:$('#luz').checked});
+ $('#f').onsubmit=e=>{e.preventDefault();const a=clean($('#ans').value).trim();if(!a)return;
+  if(a===target){row++;add(level==='letra'?5:15);if(row>=5)badge('oido');$('#msg').innerHTML=`<span class="ok">Correcto. Llevás ${row} seguidas. Tocá Escuchar para la próxima.</span>`}
+  else{row=0;$('#msg').innerHTML=`<span class="bad">Era ${target} (${CLAVES.morse.enc(target)}). Tocá Escuchar para otra.</span>`}
+  fresh()};
+}
+
+function noche(){
+ let teams=['Pumas','Zorros','Cóndores'],scores,turn=0,word,used=[];
+ const setup=()=>{view(`<h2>Mensajes en la noche</h2><p class="soft">Una patrulla transmite en secreto. Las otras anotan en papel. Cada acierto vale 1 punto y, si alguna acierta, quien transmitió también suma.</p>
+  <section class="card stack"><label>Patrullas, separadas por coma<input id="t" value="${esc(teams.join(', '))}"></label><button class="go" id="s">Empezar</button><p id="msg" class="bad"></p></section>`);
+  $('#s').onclick=()=>{const t=$('#t').value.split(',').map(x=>x.trim()).filter(Boolean);if(t.length<2){$('#msg').textContent='Hacen falta al menos 2 patrullas.';return}teams=t;scores=t.map(()=>0);turn=0;secret()}};
+ const board=()=>`<section class="card">${teams.map((t,i)=>`<p><b>${esc(t)}</b>: ${scores[i]}</p>`).join('')}</section>`;
+ const secret=()=>{const left=WORDS.filter(w=>!used.includes(w));word=pick(left.length?left:WORDS);used.push(word);
+  view(`<h2>Transmite ${esc(teams[turn])}</h2><p>Que las demás patrullas no miren el teléfono todavía.</p><button id="see">Ver la palabra en secreto</button>
+  <section class="card stack" id="box" hidden><div class="secret">${word}</div><p class="soft">${CLAVES.morse.enc(word)}</p><p class="soft">Ahora apuntá la pantalla hacia las otras patrullas. Va a destellar.</p>
+  <button class="go" id="tx">Transmitir</button><button id="rev">Anotar aciertos</button></section>${board()}`);
+  $('#see').onclick=()=>{$('#box').hidden=false;$('#see').hidden=true};
+  $('#tx').onclick=()=>transmit(word,{sound:false,unit:300});$('#rev').onclick=reveal};
+ const reveal=()=>{view(`<h2>Era ${word}</h2><p>Marcá las patrullas que acertaron.</p><div class="row">${teams.map((t,i)=>i===turn?'':`<button data-i="${i}" aria-pressed="false">${esc(t)}</button>`).join('')}</div><button class="go" id="ok">Sumar y seguir</button><button id="end">Terminar juego</button>`);
+  on('[data-i]',b=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));
+  const tally=()=>{const won=[...app.querySelectorAll('[aria-pressed="true"]')].map(b=>+b.dataset.i);won.forEach(i=>scores[i]++);if(won.length)scores[turn]++};
+  $('#ok').onclick=()=>{tally();turn=(turn+1)%teams.length;secret()};
+  $('#end').onclick=()=>{tally();const max=Math.max(...scores);view(`<h2>${max?'Ganó '+esc(teams.filter((t,i)=>scores[i]===max).join(' y ')):'Sin puntos esta vez'}</h2>${board()}<button class="go" id="n">Nuevo juego</button>`);$('#n').onclick=setup}};
+ setup();
+}
+
+const KIM=[['🧭','Brújula'],['🔦','Linterna'],['🪢','Soga'],['⛺','Carpa'],['🔥','Fuego'],['🪓','Hacha'],['🎒','Mochila'],['🗺️','Mapa'],['🥾','Botas'],['🍎','Manzana'],['🔑','Llave'],['✏️','Lápiz'],['🥄','Cuchara'],['🕯️','Vela'],['🍃','Hoja'],['🪨','Piedra']];
+function kim(){
+ let size=lv().kim;
+ const round=()=>{const set=shuffle(KIM).slice(0,size),gone=rnd(size),secs=size+2;
+  view(`<h2>Mirá bien</h2><p class="soft">${size} objetos, ${secs} segundos.</p><div class="objs">${set.map(([e,n])=>`<span>${e}<br><small style="font-size:.9rem">${n}</small></span>`).join('')}</div>`);
+  const me=app.firstChild;
+  later(()=>{if(app.firstChild!==me)return;
+   const rest=shuffle(set.filter((_,i)=>i!==gone)),others=shuffle(KIM.filter(k=>!set.includes(k))).slice(0,2),opts=shuffle([set[gone],...others]);
+   view(`<h2>¿Cuál falta?</h2><div class="objs">${rest.map(([e])=>`<span>${e}</span>`).join('')}</div><div class="objs">${opts.map(([e,n])=>`<button data-n="${n}"><b>${e}</b>${n}</button>`).join('')}</div><p id="msg" aria-live="polite"></p><button id="n" hidden>Siguiente ronda</button>`);
+   on('[data-n]',b=>{app.querySelectorAll('[data-n]').forEach(x=>x.disabled=true);
+    if(b.dataset.n===set[gone][1]){add(size*2);if(size>=9)badge('kim');$('#msg').innerHTML=`<span class="ok">Correcto, +${size*2}</span>`;size=Math.min(size+1,12)}
+    else{b.classList.add('wrong');$('#msg').innerHTML=`<span class="bad">Faltaba: ${set[gone][1]}</span>`;size=lv().kim}
+    $('#n').hidden=false});
+   $('#n').onclick=round},secs*1000)};
+ view(`<h2>Juego de Kim</h2><p>Un clásico scout. Mirá los objetos, después uno desaparece. Cada acierto agrega un objeto.</p><button class="go" id="s">Empezar</button>`);
+ $('#s').onclick=round;
+}
+
+function claves(){
+ view(`<h2>Las claves</h2><a href="#taller"><button class="go">Abrir el taller de mensajes</button></a>${Object.values(CLAVES).map(c=>`<section class="card stack"><h3>${c.name}</h3><p>${c.tip}</p><p class="soft">SCOUT se escribe</p><div class="secret">${c.enc('SCOUT')}</div></section>`).join('')}
+ <section class="card stack"><h3>Tabla Morse</h3><p class="soft">Tocá una letra para escucharla.</p><div class="grid">${Object.entries(MORSE).map(([l,m])=>`<button data-m="${l}">${l} ${m.replace(/\./g,'·').replace(/-/g,'−')}</button>`).join('')}</div></section>`);
+ on('[data-m]',b=>transmit(b.dataset.m,{light:false}));
+}
+
+/* búsqueda del tesoro */
+const RETOS={
+ manada:['Imiten tres animales de la selva','Canten una canción de la Manada','Encuentren 3 hojas distintas sin arrancarlas','Den todos juntos el grito de la seisena'],
+ scout:['Hagan un nudo llano sin ayuda','Señalen el norte y expliquen cómo lo saben','Armen una camilla imaginaria y expliquen cada paso','Recuerden la Ley Scout entre todos'],
+ raiders:['Hagan un as de guía con los ojos cerrados','Dibujen un croquis desde acá hasta la sede','Expliquen qué harían ante una torcedura de tobillo','Junten basura durante 2 minutos'],
+ rovers:['Propongan un servicio posible para el barrio','Calculen la altura de un árbol sin treparlo','Enseñen un nudo a otro equipo','Planifiquen en 3 minutos una cena para 10 personas']};
+let hunt=null,places='Mástil\nCarpa de jefes\nArbol grande\nCocina\nFogón\nPortón';
+function tesoro(){
+ const L=lv();
+ view(`<h2>Búsqueda del tesoro</h2><p class="soft">Rama ${L.name}. Escondé una tarjeta o un objeto en cada lugar. El último es el del tesoro.</p>
+ <section class="card stack"><label>Lugares, uno por línea, en orden (ideal ${L.stations})<textarea id="pl" style="min-height:170px">${esc(places)}</textarea></label><button class="go" id="mk">Armar la búsqueda</button><p id="msg" class="bad"></p></section>`);
+ $('#mk').onclick=()=>{places=$('#pl').value;const list=places.split('\n').map(x=>clean(x).replace(/[^A-ZÑ0-9 ]/g,'').replace(/\s+/g,' ').trim()).filter(Boolean);
+  if(list.length<2){$('#msg').textContent='Escribí al menos 2 lugares.';return}
+  const retos=shuffle(RETOS[S.level]||RETOS.scout);
+  hunt=list.map((place,i)=>{const k=pick(L.keys.filter(k=>k!=='numeros'||!/\d/.test(place)).filter(k=>k!=='murcielago'||!/\d/.test(place)));const key=k||'morse';return{place,key,clue:CLAVES[key].enc(place),reto:retos[i%retos.length]}});
+  resumen()};
+}
+function resumen(){
+ const sheet=hunt.map((h,i)=>`Posta ${i+1} (${CLAVES[h.key].name})\nPista: ${h.clue}\nReto: ${h.reto}`).join('\n\n');
+ view(`<h2>Lista para jugar</h2><p class="soft">Copiá las pistas para pasarlas a tarjetas, o jugá en este teléfono.</p><button class="go" id="pl">Jugar en este teléfono</button><button id="cp">Copiar las pistas</button><p id="msg" class="soft"></p>
+ <section class="card" id="sh" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(sheet)}</section><button id="bk">Cambiar lugares</button>`);
+ $('#bk').onclick=tesoro;$('#pl').onclick=()=>posta(0,Date.now());
+ $('#cp').onclick=()=>{const fail=()=>{getSelection().selectAllChildren($('#sh'));$('#msg').textContent='Mantené apretado el texto para copiarlo.'};
+  navigator.clipboard?navigator.clipboard.writeText(sheet).then(()=>$('#msg').textContent='Copiado.',fail):fail()};
+}
+function posta(i,start){
+ if(i===hunt.length){const s=Math.round((Date.now()-start)/1000);add(hunt.length*10);badge('tesoro');
+  view(`<h2>Encontraron el tesoro</h2><p>Tiempo: ${Math.floor(s/60)} min ${s%60} s.</p><button class="go" id="n">Nueva búsqueda</button>`);$('#n').onclick=tesoro;return}
+ const h=hunt[i];
+ view(`<p class="soft">Posta ${i+1} de ${hunt.length}</p><section class="card stack"><h3>${CLAVES[h.key].name}</h3><p class="soft">${CLAVES[h.key].tip}</p><div class="secret">${esc(h.clue)}</div>
+ <form id="f" class="stack"><label>¿A qué lugar hay que ir?<input id="ans" autocomplete="off"></label><button class="go">Comprobar</button><p id="msg" aria-live="polite"></p></form></section>`);
+ $('#f').onsubmit=e=>{e.preventDefault();if(clean($('#ans').value).replace(/[^A-ZÑ0-9]/g,'')!==h.place.replace(/ /g,'')){$('#msg').innerHTML='<span class="bad">No es ese lugar. Revisen la clave.</span>';return}
+  view(`<h2>Vayan a: ${h.place}</h2><section class="card stack"><h3>Al llegar, el reto</h3><p>${h.reto}</p></section><button class="go" id="ok">Reto cumplido</button>`);
+  $('#ok').onclick=()=>posta(i+1,start)};
+}
+
+/* campamento: nudos y equipo */
+const NUDOS=[
+ ['Llano','manada','Unir dos sogas del mismo grosor o atar un pañuelo.',['Cruzá la punta derecha sobre la izquierda y pasala por debajo.','Ahora cruzá la izquierda sobre la derecha y pasala por debajo.','Ajustá tirando de los dos lados.']],
+ ['Ocho','manada','Tope para que la soga no se escape de un agujero.',['Formá una gaza cruzando la punta sobre el cabo largo.','Pasá la punta por detrás del cabo largo.','Metela dentro de la gaza y ajustá.']],
+ ['Ballestrinque','scout','Atar una soga a un palo o empezar un amarre.',['Dá una vuelta alrededor del palo.','Cruzá por encima de esa vuelta y dá otra.','Pasá la punta por debajo de la última vuelta y ajustá.']],
+ ['Vuelta de escota','scout','Unir sogas de distinto grosor.',['Doblá la soga gruesa en forma de U.','Entrá con la fina por la U desde abajo y rodeá por detrás los dos lados.','Pasá la fina por debajo de sí misma y ajustá.']],
+ ['As de guía','raiders','Hacer una lazada que no se corre.',['Hacé un ojal chico en el cabo largo, dejando por encima el lado de la punta.','Subí la punta por el ojal desde abajo.','Rodeá el cabo largo por detrás, volvé a bajar por el ojal y ajustá.']],
+ ['Margarita','raiders','Acortar una soga sin cortarla.',['Doblá la soga en forma de Z, con tres tramos.','En cada extremo hacé un cote sobre la gaza.','Mantené la soga tensa: sin tensión se desarma.']]];
+const BASE_EQ=['Bolsa de dormir','Aislante','Linterna con pilas','Cantimplora llena','Plato, vaso y cubiertos','Abrigo','Campera de lluvia','Zapatillas de repuesto','Medias y ropa interior','Toalla y elementos de higiene','Gorra','Protector solar','Repelente','Uniforme y pañuelo','Ficha médica y autorización','Medicación propia (entregar a los jefes con indicaciones)','Bolsa para la ropa sucia'];
+const EQ={manada:['Muñeco o algo para dormir','Muda completa extra','Nombre escrito en cada cosa'],scout:['Soga para practicar nudos','Cuaderno y lápiz','Brújula'],raiders:['Mochila de travesía','Brújula y mapa','Botiquín de patrulla','Calentador (lo maneja un adulto responsable)'],rovers:['Mochila de travesía','Botiquín de equipo','Calentador y olla','Mapa, brújula y plan de ruta avisado','Batería externa']};
+function campa(){
+ const L=S.level in LEVELS?S.level:'scout',order=Object.keys(LEVELS),max=order.indexOf(L);
+ const nudos=NUDOS.filter(n=>order.indexOf(n[1])<=max);
+ view(`<h2>🏕️ Campamento</h2><p class="soft">Rama ${lv().name}. Cambiala en Base.</p>
+ <button class="tile t2 big" id="bag">🎒 Armá la mochila<br><small>Tocá cada cosa para guardarla</small></button>
+ <h3>🪢 Nudos</h3>${nudos.map(([n,,uso,steps])=>`<details class="card"><summary><b>${n}</b>: ${uso}</summary><ol>${steps.map(x=>`<li>${x}</li>`).join('')}</ol></details>`).join('')}
+ <p class="soft">Practiquen con un dirigente. No usen estos nudos para sostener personas.</p><button class="go" id="q">Jugar: ¿qué nudo uso?</button><div id="quiz" class="stack"></div>`);
+ $('#bag').onclick=mochila;
+ $('#q').onclick=()=>{const good=pick(nudos);$('#quiz').innerHTML=`<p><b>${good[2]}</b></p><div class="opts">${shuffle(nudos).map(n=>`<button data-n="${n[0]}">${n[0]}</button>`).join('')}</div><p id="qm" aria-live="polite"></p>`;
+  on('[data-n]',b=>{app.querySelectorAll('[data-n]').forEach(x=>x.disabled=true);const ok=b.dataset.n===good[0];if(ok)add(5);$('#qm').innerHTML=ok?'<span class="ok">Correcto, +5</span>':`<span class="bad">Era ${good[0]}</span>`})};
+}
+
+/* aves: nombre y pistas, de más difícil a más fácil */
+const AVES=[
+ ['Hornero','Camino mucho por el suelo.','Soy marrón, de cola rojiza.','Hago mi nido de barro, como un horno.'],
+ ['Benteveo','Como de todo, hasta peces chicos.','Tengo el pecho amarillo y una ceja blanca.','Mi canto parece decir mi nombre: "bicho feo".'],
+ ['Tero','Vivo en campos y pasto corto.','Tengo patas largas y un copete fino.','Grito fuerte para alejarte de mi nido.'],
+ ['Chimango','Se me ve en el campo y en la ciudad.','Soy un ave rapaz marrón.','Como carroña e insectos y soy pariente del carancho.'],
+ ['Carancho','Camino por las rutas buscando comida.','Soy rapaz, grande, con la cara anaranjada.','Parezco llevar una boina negra.'],
+ ['Cotorra','Andamos en grupos ruidosos.','Soy verde con el pecho gris.','Armo nidos enormes con muchas ramas.'],
+ ['Zorzal chalchalero','Busco lombrices en el pasto.','Canto antes de que amanezca.','Tengo la garganta rayada y la panza clara.'],
+ ['Chingolo','Soy chiquito y confiado.','Tengo un copete gris rayado.','Llevo un collar color canela en la nuca.'],
+ ['Lechucita de las vizcacheras','Se me ve de día parada en un poste.','Tengo ojos amarillos.','Vivo en cuevas en el suelo.'],
+ ['Picaflor','Soy muy pequeño.','Puedo quedarme quieto en el aire.','Tomo néctar de las flores con mi pico largo.'],
+ ['Tijereta','Llego en primavera.','Tengo la cabeza negra.','Mi cola larga se abre en dos.'],
+ ['Chajá','Soy grande y vivo cerca de lagunas.','Vuelo muy alto pese a mi peso.','Mi grito suena como mi nombre y empieza con "cha".']];
+/* ===== efectos ===== */
+let sndOn=S.snd!==false;
+function tone(freqs,step=.09){if(!sndOn)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();freqs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*step;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+step*1.8);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+step*2)})}catch(e){}}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function confetti(n=40){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ for(let i=0;i<n;i++){const e=document.createElement('i');e.className='conf';e.textContent=pick(['🍃','⭐','🔥','✨','🏕️','🐦']);e.style.left=rnd(96)+'%';e.style.animationDelay=rnd(400)+'ms';e.style.fontSize=(14+rnd(16))+'px';document.body.append(e);setTimeout(()=>e.remove(),2200)}}
+function toast(t){const e=document.createElement('div');e.className='toast';e.setAttribute('role','status');e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2600)}
+const good=(big)=>{tone(big?[523,659,784,1047]:[660,880]);buzz(big?[60,40,120]:40);confetti(big?50:14)};
+const oops=()=>{tone([220,165],.14);buzz([90,50,90]);app.classList.remove('shake');void app.offsetWidth;app.classList.add('shake')};
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.matches('span.ok'))good();else if(n.matches('span.bad'))oops()}}).observe(app,{childList:true,subtree:true});
+
+/* ===== insignias ===== */
+const BICON={diario:['🗓️','#e8772e'],carrera:['🏁','#c0392b'],oido:['📻','#6b4fa0'],kim:['👁️','#1d7f8c'],constancia:['🔥','#d9480f'],tesoro:['💎','#b8860b'],mochila:['🎒','#2e7d4f'],laberinto:['🧭','#2463a8'],pintor:['🎨','#c2366b'],balta:['🌿','#3d7a2a'],pajaros:['🦉','#7a5230'],naturalista:['📒','#4d6b2f'],album:['📖','#a8324a']};
+const medal=(id)=>{const got=S.badges.includes(id),[i,c]=BICON[id];return `<div class="medal${got?'':' off'}"><svg viewBox="0 0 80 90" aria-hidden="true"><path d="M22 52 14 86l12-6 8 9 8-32zM58 52l8 34-12-6-8 9-8-32z" fill="${c}"/><circle cx="40" cy="38" r="34" fill="${c}"/><circle cx="40" cy="38" r="26" fill="#fff6dc"/><text x="40" y="48" font-size="28" text-anchor="middle">${i}</text></svg><small>${BADGES[id]}</small></div>`};
+
+const SCENE=`<svg class="scene" viewBox="0 0 360 150" role="img" aria-label="Campamento junto al arroyo"><rect width="360" height="150" fill="#7cc6e8"/><circle cx="300" cy="34" r="20" fill="#ffd23f"/><path d="M0 95Q60 45 130 88T260 80T360 75V150H0z" fill="#6fae4f"/><path d="M0 115Q90 90 180 112T360 105V150H0z" fill="#3f7d3a"/><path d="M0 138q60-14 120 0t120 0t120-4v16H0z" fill="#2f86b5"/><path d="M48 122 82 66l34 56z" fill="#f4772e"/><path d="M82 66 70 122h24z" fill="#8c3f17"/><g transform="translate(175 118)"><path d="M-18 8 18-2M-18-2 18 8" stroke="#6b3f1d" stroke-width="6" stroke-linecap="round"/><g class="fire"><path d="M0-34C14-18 16-4 0 2C-16-4-12-18-4-20C-6-26-2-30 0-34z" fill="#ff7b1c"/><path d="M0-18C8-10 7-2 0 0C-7-2-6-10 0-18z" fill="#ffd23f"/></g></g><g fill="#1f5c33"><path d="m232 112 16-48 16 48z"/><path d="m262 116 19-60 19 60z"/><path d="m300 110 14-40 14 40z"/></g></svg>`;
+
+/* ===== base y juegos ===== */
+function base(){
+ const y=new Date();y.setDate(y.getDate()-1);
+ const streak=(S.last===dayKey()||S.last===dayKey(y))?S.streak:0;
+ const seed=[...dayKey()].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7),word=WORDS[seed%WORDS.length],keys=lv().keys,c=CLAVES[keys[seed%keys.length]];
+ const done=S.done===dayKey(),i=RANKS.findIndex(r=>r[1]===rank()),nx=RANKS[i+1],pc=nx?Math.round(100*(S.pts-RANKS[i][0])/(nx[0]-RANKS[i][0])):100;
+ view(`${SCENE}<header class="stack"><h1>Fogón de claves</h1><div class="row" style="justify-content:space-between"><b>🧭 ${rank()} · ⭐ ${S.pts} · 🔥 ${streak}</b><button id="snd" aria-pressed="${sndOn}">${sndOn?'🔊':'🔇'} Sonido</button></div>
+ <div class="bar"><i style="width:${pc}%"></i></div><p class="soft">${nx?`Faltan ${nx[0]-S.pts} puntos para ${nx[1]}`:'Alcanzaste el rango más alto'}</p></header>
+ <section class="stack"><h3>Mi rama</h3><div class="opts">${Object.entries(LEVELS).map(([id,l],n)=>`<button class="tile t${n}" data-lv="${id}" aria-pressed="${l===lv()}">${['🐺','⚜️','🌱','🏔️'][n]} ${l.name}<br><small>${l.age}</small></button>`).join('')}</div></section>
+ <a class="tile t1 big" href="#balta">🌿 Conocemos el Balta<br><small>Recorré la reserva y cumplí los desafíos</small></a>
+ <section class="card stack"><h2>🗝️ Desafío del día</h2><p class="soft">Clave ${c.name}. ${c.tip}</p><div class="secret">${esc(c.enc(word))}</div>
+ ${done?`<p class="ok">✅ Resuelto. Era ${word}. Mañana hay otro.</p>`:`<form id="f" class="stack"><label>Tu respuesta<input id="ans" autocomplete="off" autocapitalize="characters"></label><button class="go">Responder</button><p id="msg" aria-live="polite"></p></form>`}</section>
+ <section class="card stack"><h3>🏅 Mis insignias</h3><div class="medals">${Object.keys(BADGES).map(medal).join('')}</div><p class="soft">El avance se guarda solo en este equipo.</p></section>`);
+ on('[data-lv]',b=>{S.level=b.dataset.lv;save();tone([440,660]);base()});
+ $('#snd').onclick=()=>{sndOn=!sndOn;S.snd=sndOn;save();base()};
+ const f=$('#f');if(f)f.onsubmit=e=>{e.preventDefault();
+  if(clean($('#ans').value).trim()!==word){$('#msg').innerHTML='<span class="bad">Todavía no. Revisá letra por letra.</span>';return}
+  S.streak=streak+1;S.last=S.done=dayKey();add(30);badge('diario');if(S.streak>=3)badge('constancia');base();good(true)};
+}
+const GAMES=[['tesoro','🗺️','Búsqueda del tesoro','Postas con pistas cifradas'],['laberinto','🧭','Laberinto','Llegá a la carpa'],['mochila','🎒','Armá la mochila','Tocá lo que hay que llevar'],['pintar','🎨','Pintar aves','Colores de explorador'],['carrera','🏁','Carrera de claves','Descifrá mensajes'],['oido','📻','Oído de radio','Escuchá Morse'],['noche','🌙','Mensajes en la noche','Por patrullas'],['kim','👁️','Juego de Kim','¿Qué falta?']];
+function juegos(){
+ view(`<h2>🎮 ¿A qué jugamos?</h2><div class="opts">${GAMES.map(([id,i,n,d],k)=>`<button class="tile t${k%4}" data-g="${id}"><span class="ico">${i}</span>${n}<br><small>${d}</small></button>`).join('')}</div>`);
+ on('[data-g]',b=>({tesoro,laberinto,mochila,pintar,carrera,oido,noche,kim})[b.dataset.g]());
+}
+
+/* ===== mochila ===== */
+const ICONS={'Bolsa de dormir':'🛌','Aislante':'🟩','Linterna con pilas':'🔦','Cantimplora llena':'🧴','Plato, vaso y cubiertos':'🍽️','Abrigo':'🧥','Campera de lluvia':'🌧️','Zapatillas de repuesto':'👟','Medias y ropa interior':'🧦','Toalla y elementos de higiene':'🪥','Gorra':'🧢','Protector solar':'☀️','Repelente':'🦟','Uniforme y pañuelo':'🧣','Ficha médica y autorización':'📋','Medicación propia (entregar a los jefes con indicaciones)':'💊','Bolsa para la ropa sucia':'🛍️','Muñeco o algo para dormir':'🧸','Muda completa extra':'👕','Nombre escrito en cada cosa':'🏷️','Soga para practicar nudos':'🪢','Cuaderno y lápiz':'📓','Brújula':'🧭','Mochila de travesía':'🎒','Brújula y mapa':'🗺️','Mapa, brújula y plan de ruta avisado':'🗺️','Botiquín de patrulla':'⛑️','Botiquín de equipo':'⛑️','Calentador (lo maneja un adulto responsable)':'♨️','Calentador y olla':'🍲','Batería externa':'🔋'};
+const NO=[['🎮','Consola de juegos','En el campa se juega afuera.'],['📢','Parlante','El ruido espanta a la fauna.'],['🎆','Pirotecnia','Es peligrosa y provoca incendios.'],['🐶','Mascota','Puede perseguir a la fauna de la reserva.'],['💎','Joyas','Se pierden fácil.'],['🍾','Botella de vidrio','Se rompe y lastima.']];
+function mochila(){
+ const L=S.level in LEVELS?S.level:'scout',items=[...BASE_EQ,...EQ[L],...(S.extra[L]||[])].filter(t=>t!=='Mochila de travesía');
+ const all=shuffle([...items.map(t=>({t,i:ICONS[t]||'📦'})),...shuffle(NO).slice(0,3).map(([i,t,why])=>({t,i,why}))]);
+ const has=()=>(S.packed[L]||[]).filter(t=>items.includes(t));
+ view(`<h2>🎒 Armá la mochila</h2><p class="soft">Tocá cada cosa para guardarla. Ojo: hay cosas que no van.</p>
+ <div class="pack"><svg viewBox="0 0 200 210" role="img" aria-label="Mochila"><path d="M70 34q0-28 30-28t30 28" fill="none" stroke="#5a3b1c" stroke-width="10"/><rect x="22" y="30" width="156" height="174" rx="38" fill="#2e7d4f"/><rect x="34" y="68" width="132" height="124" rx="22" fill="#1c5637"/><path d="M28 62q72-46 144 0l-6 14q-66-26-132 0z" fill="#e8772e"/><rect x="6" y="96" width="24" height="70" rx="12" fill="#3f9563"/><rect x="170" y="96" width="24" height="70" rx="12" fill="#3f9563"/></svg><div id="in"></div></div>
+ <p id="count" aria-live="polite"></p><p id="msg" aria-live="polite"></p><div class="shelf" id="out"></div>
+ <form id="f" class="row" style="flex-wrap:nowrap"><input id="new" placeholder="Agregar otra cosa" aria-label="Agregar otra cosa"><button>➕</button></form><button id="rs">Vaciar mochila</button>`);
+ const draw=()=>{const p=has();
+  $('#in').innerHTML=p.map(t=>`<button data-out="${esc(t)}" aria-label="Sacar ${esc(t)}">${ICONS[t]||'📦'}</button>`).join('');
+  $('#out').innerHTML=all.map((o,n)=>p.includes(o.t)?'':`<button data-n="${n}"><span>${o.i}</span>${esc(o.t.split(' (')[0])}</button>`).join('');
+  $('#count').textContent=`${p.length} de ${items.length} en la mochila`;
+  on('#out [data-n]',b=>{const o=all[b.dataset.n];
+   if(o.why){$('#msg').innerHTML=`<span class="bad">${o.t} no va. ${o.why}</span>`;return}
+   const a=b.getBoundingClientRect(),z=$('#in').getBoundingClientRect(),g=document.createElement('i');g.className='fly';g.textContent=o.i;g.style.left=a.left+a.width/2-18+'px';g.style.top=a.top+'px';document.body.append(g);
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{g.style.transform=`translate(${z.left+z.width/2-a.left-a.width/2}px,${z.top+z.height/2-a.top}px) scale(.5)`}));setTimeout(()=>g.remove(),600);
+   S.packed[L]=[...new Set([...(S.packed[L]||[]),o.t])];save();tone([500,750],.06);buzz(25);$('#msg').textContent='';draw();
+   if(has().length===items.length){if(!S.badges.includes('mochila'))add(40);badge('mochila');good(true);$('#msg').textContent='🎉 ¡Mochila completa! Revisala también de verdad.'}});
+  on('[data-out]',b=>{S.packed[L]=S.packed[L].filter(t=>t!==b.dataset.out);save();draw()})};
+ draw();
+ $('#rs').onclick=()=>{S.packed[L]=[];save();mochila()};
+ $('#f').onsubmit=e=>{e.preventDefault();const t=$('#new').value.trim();if(!t||items.includes(t))return;(S.extra[L]=S.extra[L]||[]).push(t);save();mochila()};
+}
+
+/* ===== laberinto ===== */
+let keyMove=null;
+addEventListener('keydown',e=>{const d={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3}[e.key];if(d!==undefined&&keyMove){e.preventDefault();keyMove(d)}});
+function laberinto(){
+ const N={manada:6,scout:9,raiders:12,rovers:15}[S.level]||9,D=[[0,-1],[1,0],[0,1],[-1,0]];
+ const open=Array.from({length:N*N},()=>[0,0,0,0]),seen=new Set([0]),st=[0];
+ while(st.length){const c=st.at(-1),x=c%N,y=c/N|0;const nb=D.map(([dx,dy],d)=>[x+dx,y+dy,d]).filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N&&!seen.has(b*N+a));
+  if(!nb.length){st.pop();continue}const[a,b,d]=pick(nb),n=b*N+a;open[c][d]=1;open[n][(d+2)%4]=1;seen.add(n);st.push(n)}
+ let walls='';open.forEach((o,c)=>{const x=c%N*10,y=(c/N|0)*10;if(!o[0])walls+=`M${x} ${y}h10`;if(!o[3])walls+=`M${x} ${y}v10`});walls+=`M0 ${N*10}h${N*10}M${N*10} 0v${N*10}`;
+ let paws=new Set(shuffle([...Array(N*N-2).keys()].map(i=>i+1)).slice(0,3)),pos=0,got=0,t0=Date.now(),over=false;
+ const at=(c,t,id='')=>`<text ${id} x="${c%N*10+5}" y="${(c/N|0)*10+7.8}" font-size="7.5" text-anchor="middle">${t}</text>`;
+ view(`<h2>🧭 Laberinto del bosque</h2><p class="soft">Juntá las 3 huellas 🐾 y llegá a la carpa. Usá las flechas o deslizá el dedo.</p>
+ <svg id="mz" viewBox="-1 -1 ${N*10+2} ${N*10+2}" style="width:100%;background:#cfe8b0;border-radius:14px;touch-action:none"><path d="${walls}" stroke="#2f5d2a" stroke-width="1.6" stroke-linecap="round" fill="none"/>${[...paws].map(c=>at(c,'🐾',`id="p${c}"`)).join('')}${at(N*N-1,'⛺')}${at(0,'🧒','id="me"')}</svg>
+ <p id="msg" aria-live="polite"></p><div class="pad"><button data-d="0" aria-label="Arriba">⬆️</button><button data-d="3" aria-label="Izquierda">⬅️</button><button data-d="2" aria-label="Abajo">⬇️</button><button data-d="1" aria-label="Derecha">➡️</button></div><button id="n">Otro laberinto</button>`);
+ const svg=$('#mz'),move=d=>{if(over||!svg.isConnected)return;if(!open[pos][d]){buzz(20);return}pos+=D[d][0]+D[d][1]*N;
+  const me=$('#me');me.setAttribute('x',pos%N*10+5);me.setAttribute('y',(pos/N|0)*10+7.8);tone([330],.03);
+  if(paws.delete(pos)){got++;$('#p'+pos).remove();tone([700,900],.06)}
+  if(pos===N*N-1){if(paws.size){$('#msg').textContent=`Te faltan ${paws.size} huellas.`;return}over=true;add(N*2);badge('laberinto');$('#msg').innerHTML=`<span class="ok">¡Llegaste en ${Math.round((Date.now()-t0)/1000)} segundos! +${N*2}</span>`;confetti(40)}};
+ keyMove=move;on('[data-d]',b=>move(+b.dataset.d));$('#n').onclick=laberinto;
+ let s=null;svg.onpointerdown=e=>{s=[e.clientX,e.clientY];svg.setPointerCapture(e.pointerId)};
+ svg.onpointermove=e=>{if(!s)return;const dx=e.clientX-s[0],dy=e.clientY-s[1],step=svg.clientWidth/N*.8;if(Math.max(Math.abs(dx),Math.abs(dy))<step)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));s=[e.clientX,e.clientY]};
+ svg.onpointerup=svg.onpointercancel=()=>s=null;
+}
+
+/* ===== aves: dibujos ===== */
+const E=(cx,cy,rx,ry,r=0)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${cx} ${cy})"`;
+const P=d=>`<path d="${d}"`;
+/* cada parte: [nombre, forma, color real] */
+const legs=(y1,y2)=>`<path d="M92 ${y1}v${y2-y1}l-10 4m10-4 10 4M114 ${y1}v${y2-y1}l-10 4m10-4 10 4" fill="none" stroke="#5b4636" stroke-width="3"/>`;
+const eye='<circle cx="140" cy="62" r="4" fill="#111" stroke="none"/>';
+function parts(o){return[['cola',o.tail||P('M62 105 14 88 20 118 66 124z'),o.c[0]],['cuerpo',E(100,108,48,34,-18),o.c[1]],['panza',P('M68 126q40 26 74-28q4 36-32 44q-28 6-42-16z'),o.c[2]],['ala',P('M70 100q30-22 58-6q-18 32-68 30z'),o.c[3]],['cabeza',E(136,68,27,25),o.c[4]],['pico',o.beak||P('M160 62 192 70 160 76z'),o.c[5]]]}
+const DRAW={
+ 'Hornero':{c:['#b5542a','#a96d3c','#ead7b5','#8a5a32','#a96d3c','#6b5846']},
+ 'Benteveo':{c:['#7a5a3c','#f2c230','#f7d23e','#7a5a3c','#222222','#222222'],extra:[['ceja',P('M116 55q22-18 45-2l-4 8q-20-10-38 2z'),'#ffffff']]},
+ 'Tero':{c:['#222222','#a8a39a','#ffffff','#7f8a76','#a8a39a','#d9534f'],extra:[['pecho',E(128,100,14,20,30),'#222222'],['copete',P('M122 48 88 34 126 56z'),'#222222']]},
+ 'Picaflor':{c:['#1f6f5c','#2e9e6b','#dfe8e0','#1d5f7a','#2e9e6b','#c0392b'],beak:P('M160 63 198 58 160 71z'),extra:[['ala alta',P('M96 96Q60 40 40 20q50 2 88 68z'),'#4a7fa8']]},
+ 'Garza blanca':{c:['#ffffff','#ffffff','#ffffff','#ffffff','#ffffff','#f0b323'],beak:P('M160 61 198 68 160 73z'),legs:[132,188],extra:[['cuello',P('M112 96q-4-26 14-36l20 14q-16 10-12 30z'),'#ffffff']]},
+ 'Lechucita de las vizcacheras':{c:['#8a6a48','#9c7a55','#e8d9bd','#7b5c3d','#9c7a55','#d9a441'],beak:P('M134 74h12l-6 12z'),face:'<g><circle cx="126" cy="64" r="9" fill="#ffd23f"/><circle cx="148" cy="64" r="9" fill="#ffd23f"/><circle cx="126" cy="64" r="4" fill="#111"/><circle cx="148" cy="64" r="4" fill="#111"/></g>'}};
+function bird(name,fills){const o=DRAW[name],ps=parts(o),all=[...ps.slice(0,5),...(o.extra||[]),ps[5]];
+ return `<svg viewBox="0 0 210 200" role="img" aria-label="${name}" stroke="#2b2b2b" stroke-width="2" stroke-linejoin="round">${legs(...(o.legs||[136,170]))}${all.map(([n,s,c],i)=>`${s} data-part="${i}" data-real="${c}" fill="${fills?fills[i]||'#fff':c}"><title>${n}</title></${s.slice(1,s.indexOf(' '))}>`).join('')}${o.face||eye}</svg>`}
+const COLORS=['#222222','#ffffff','#a8a39a','#7b5c3d','#a96d3c','#b5542a','#d9534f','#e8772e','#f2c230','#ead7b5','#2e9e6b','#7f8a76','#4a7fa8','#1d5f7a','#8e5aa8','#e78ab0'];
+let paintBird='Hornero';const paints={};
+function pintar(){
+ let color=COLORS[8];const fills=paints[paintBird]=paints[paintBird]||{};
+ view(`<h2>🎨 Pintar aves</h2><div class="row">${Object.keys(DRAW).map(n=>`<button data-b="${n}" aria-pressed="${n===paintBird}">${n.split(' ')[0]}</button>`).join('')}</div>
+ <div class="canvas">${bird(paintBird,fills)}</div><div class="sw">${COLORS.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="color ${c}" aria-pressed="${c===color}"></button>`).join('')}</div>
+ <p class="soft">Elegí un color y tocá una parte del ave.</p><div class="row"><button id="real">Ver colores reales</button><button id="clr">Borrar</button><button class="go" id="done">¡Terminé!</button></div><p id="msg" aria-live="polite"></p>`);
+ on('[data-b]',b=>{paintBird=b.dataset.b;pintar()});
+ on('[data-c]',b=>{color=b.dataset.c;app.querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));tone([600],.04)});
+ app.querySelectorAll('[data-part]').forEach(p=>p.onclick=()=>{p.setAttribute('fill',color);fills[p.dataset.part]=color;tone([800],.04);buzz(15)});
+ $('#real').onclick=()=>app.querySelector('.canvas').innerHTML=bird(paintBird);
+ $('#clr').onclick=()=>{paints[paintBird]={};pintar()};
+ $('#done').onclick=()=>{const n=Object.keys(fills).length;if(n<4){$('#msg').textContent='Pintá al menos 4 partes.';return}if(!S.badges.includes('pintor'))add(20);badge('pintor');$('#msg').innerHTML='<span class="ok">¡Quedó genial!</span>';confetti(30)};
+}
+
+/* ===== aves: información ===== */
+AVES.push(['Garza blanca','Vivo cerca del agua.','Tengo patas y cuello largos.','Soy toda blanca y pesco quieta en la orilla.'],['Gallareta','Nado en las lagunas.','Soy oscura, parecida a un pato.','Tengo una placa clara en la frente.'],['Pirincho','Ando en grupo.','Tengo la cola larga.','Llevo un copete despeinado anaranjado.'],['Calandria','Me gustan los lugares abiertos.','Soy gris y marrón, con la cola larga.','Imito el canto de otros pájaros.']);
+const INFO={'Hornero':['Campos, plazas y jardines.','Insectos y lombrices.','Es el ave nacional argentina. Su nido de barro tiene una cámara interior.'],'Benteveo':['Árboles cerca de casas y agua.','Insectos, frutas, peces chicos.','Defiende su nido con mucho coraje.'],'Tero':['Pasto corto y bordes de laguna.','Insectos y otros bichos.','Tiene un espolón en cada ala.'],'Chimango':['Campos y ciudades.','Carroña, insectos, restos.','Se adapta muy bien a vivir cerca de la gente.'],'Carancho':['Campos abiertos y rutas.','Carroña y animales chicos.','Puede echar la cabeza hacia atrás al vocalizar.'],'Cotorra':['Arboledas altas.','Semillas, frutos y brotes.','Sus nidos comunales tienen varias entradas.'],'Zorzal chalchalero':['Jardines y bosques.','Lombrices y frutas.','Ayuda a dispersar semillas.'],'Chingolo':['Casi en todas partes.','Semillas e insectos.','Su canto cambia según la región.'],'Lechucita de las vizcacheras':['Pastizales.','Insectos, roedores y otros animales chicos.','Puede usar cuevas que dejaron otros animales.'],'Picaflor':['Jardines y bordes de monte.','Néctar e insectos diminutos.','Puede volar hacia atrás.'],'Tijereta':['Campos abiertos, en primavera y verano.','Insectos que caza al vuelo.','Migra hacia el norte en otoño.'],'Chajá':['Lagunas y bañados.','Plantas acuáticas y brotes.','Las parejas suelen permanecer juntas mucho tiempo.'],'Garza blanca':['Orillas de lagunas y arroyos.','Peces y ranas.','Vuela con el cuello recogido.'],'Gallareta':['Lagunas con vegetación.','Plantas acuáticas.','Para despegar corre sobre el agua.'],'Pirincho':['Arbustos y arboledas.','Insectos y pequeños animales.','Duermen apretados para darse calor.'],'Calandria':['Montes abiertos y jardines.','Insectos y frutos.','Es una gran imitadora.']};
+const BALTA_BIRDS=['Hornero','Benteveo','Tero','Chingolo','Zorzal chalchalero','Calandria','Pirincho','Garza blanca','Gallareta','Cotorra'];
+const BICONS={'Lechucita de las vizcacheras':'🦉','Garza blanca':'🦩','Gallareta':'🦆','Cotorra':'🦜','Chajá':'🦢','Carancho':'🦅','Chimango':'🦅'};
+function aves(){
+ view(`<h2>🐦 Aves</h2><div class="opts"><button class="tile t0" id="s"><span class="ico">🤔</span>¿Quién soy?<br><small>Adiviná con pistas</small></button><button class="tile t3" id="p"><span class="ico">🎨</span>Pintar<br><small>6 láminas</small></button></div>
+ <h3>Guía para avistar</h3><p class="soft">${(S.seen||[]).length} de ${AVES.length} aves vistas. 🌿 = citada en el Balta.</p><div class="bar"><i style="width:${100*(S.seen||[]).length/AVES.length}%"></i></div>
+ ${AVES.map(([n],i)=>`<details class="card"><summary>${BICONS[n]||'🐦'} <b>${n}</b> ${BALTA_BIRDS.includes(n)?'🌿':''}${(S.seen||[]).includes(n)?' ✅':''}</summary>${(e=>e?slot(e):'')(ESPECIES.find(e=>e[1]===n))}<p>🏡 <b>Dónde vive:</b> ${INFO[n][0]}</p><p>🍽️ <b>Qué come:</b> ${INFO[n][1]}</p><p>💡 <b>Dato:</b> ${INFO[n][2]}</p><button data-v="${i}">👀 La vi</button></details>`).join('')}`);
+ app.querySelectorAll('.ph[data-sci]').forEach(fill);
+ on('[data-v]',b=>{const n=AVES[b.dataset.v][0];S.seen=[...new Set([...(S.seen||[]),n])];save();b.textContent='✅ Anotada';b.disabled=true;good();if(S.seen.length>=5)badge('pajaros')});
+ $('#p').onclick=pintar;
+ $('#s').onclick=()=>{const list=shuffle(AVES).slice(0,5);let i=0,total=0;
+  const next=()=>{if(i===5){view(`<h2>🎉 ${total} puntos</h2><button class="go" id="a">Volver a Aves</button>`);confetti();$('#a').onclick=aves;return}
+   const[name,...tips]=list[i],opts=shuffle([name,...shuffle(AVES.map(a=>a[0]).filter(n=>n!==name)).slice(0,3)]);let shown=1;
+   view(`<p class="soft">Ave ${i+1} de 5</p><section class="card stack" id="tips"><p>${tips[0]}</p></section><button id="more">💡 Otra pista</button><div class="opts">${opts.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div><p id="msg" aria-live="polite"></p><button class="go" id="n" hidden>Seguir</button>`);
+   $('#more').onclick=()=>{$('#tips').insertAdjacentHTML('beforeend',`<p>${tips[shown++]}</p>`);if(shown===3)$('#more').hidden=true};
+   on('[data-o]',b=>{app.querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(x.dataset.o===name)x.classList.add('right')});$('#more').hidden=true;
+    if(b.dataset.o===name){const p=(4-shown)*5;total+=p;add(p);if(ESPECIES.some(e=>e[1]===name))paste(name);$('#msg').innerHTML=`<span class="ok">Correcto, +${p}</span>`}else{b.classList.add('wrong');$('#msg').innerHTML=`<span class="bad">Era ${name}</span>`}
+    i++;$('#n').hidden=false});
+   $('#n').onclick=next};next()};
+}
+
+/* ===== fichas de fauna y flora ===== */
+/* [ícono, nombre, nombre científico (vacío si no está identificada), grupo, origen, descripción, qué observar] */
+const ESPECIES=[
+ ['🦫','Coipo','Myocastor coypus','animal','Nativo','Roedor nadador. Vive en la laguna mayor y se lo llama mal "nutria".','Dientes anaranjados y cola redonda.'],
+ ['🦊','Zorro gris pampeano','Lycalopex gymnocercus','animal','Nativo','Visita la reserva, sobre todo de noche.','Huellas y orejas grandes.'],
+ ['🐾','Hurón menor','Galictis cuja','animal','Nativo','Cazador de cuerpo largo y patas cortas.','Franja clara entre la frente y el cuello.'],
+ ['🐈','Gato montés','Leopardus geoffroyi','animal','Nativo','Felino silvestre muy difícil de ver.','Manchas negras y cola anillada.'],
+ ['🐢','Peludo','Chaetophractus villosus','animal','Nativo','Armadillo que excava cuevas.','Pelos entre las placas del caparazón.'],
+ ['🐢','Mulita','Dasypus hybridus','animal','Nativo','Armadillo chico de pastizal.','Orejas largas y hocico fino.'],
+ ['🐭','Tuco tuco','Ctenomys','animal','Nativo','Roedor que vive bajo tierra.','Montoncitos de tierra y su llamado.'],
+ ['🐟','Mojarrita','Astyanax','animal','Nativo','Pez chico que nada en cardumen.','Brillo plateado cerca de la orilla.'],
+ ['🐟','Dientudo','Oligosarcus jenynsii','animal','Nativo','Pez cazador de lagunas y arroyos.','Boca grande con dientes visibles.'],
+ ['🐸','Ranita','','animal','Sin identificar','Vive en los sectores húmedos.','Su canto después de la lluvia.'],
+ ['🐦','Hornero','Furnarius rufus','animal','Nativo','Ave marrón que hace nidos de barro.','Nidos en postes y ramas.'],
+ ['🐦','Benteveo','Pitangus sulphuratus','animal','Nativo','Ave de pecho amarillo y ceja blanca.','Su canto "bicho feo".'],
+ ['🐦','Tero','Vanellus chilensis','animal','Nativo','Ave de patas largas y copete fino.','Cómo defiende el nido.'],
+ ['🐦','Chingolo','Zonotrichia capensis','animal','Nativo','Pájaro chico con copete gris rayado.','Collar canela.'],
+ ['🐦','Zorzal chalchalero','Turdus amaurochalinus','animal','Nativo','Cantor de lomo pardo y panza clara.','Garganta rayada.'],
+ ['🐦','Calandria','Mimus saturninus','animal','Nativo','Imita a otras aves.','Ceja clara y cola larga.'],
+ ['🐦','Pirincho','Guira guira','animal','Nativo','Anda en grupos ruidosos.','Copete despeinado.'],
+ ['🦩','Garza blanca','Ardea alba','animal','Nativo','Pesca quieta en la orilla.','Pico amarillo y patas oscuras.'],
+ ['🦆','Gallareta','Fulica armillata','animal','Nativo','Ave nadadora oscura.','Placa de color en la frente.'],
+ ["🐦", "Chimango", "Milvago chimango", "animal", "Nativo", "Rapaz marrón muy común.", "Cómo busca comida en el suelo."],
+ ["🐦", "Carancho", "Caracara plancus", "animal", "Nativo", "Rapaz grande de cara anaranjada.", "Su \"boina\" negra."],
+ ["🐦", "Cotorra", "Myiopsitta monachus", "animal", "Nativo", "Loro verde de pecho gris.", "Nidos grandes de ramas."],
+ ["🐦", "Lechucita de las vizcacheras", "Athene cunicularia", "animal", "Nativo", "Lechuza chica que se ve de día.", "Postes y cuevas."],
+ ["🐦", "Picaflor", "Chlorostilbon lucidus", "animal", "Nativo", "Ave diminuta que liba flores.", "Vuelo quieto en el aire."],
+ ["🐦", "Tijereta", "Tyrannus savana", "animal", "Nativo", "Visitante de primavera y verano.", "Cola larga abierta en dos."],
+ ["🐦", "Chajá", "Chauna torquata", "animal", "Nativo", "Ave grande de lagunas.", "Su grito."],
+ ['🌳','Tala','Celtis tala','planta','Nativa','Árbol del monte, con ramas en zigzag y espinas.','Frutos chicos anaranjados que comen las aves.'],
+ ['🌺','Ceibo','Erythrina crista-galli','planta','Nativa','Árbol de la flor nacional argentina.','Flores rojas.'],
+ ['🌾','Cortadera','Cortaderia selloana','planta','Nativa','Pasto alto de hojas filosas. No la toques.','Penachos claros.'],
+ ['🌿','Totora','Typha','planta','Nativa','Crece con las raíces en el agua.','La espiga marrón.'],
+ ['🌿','Junco','Schoenoplectus californicus','planta','Nativa','Tallos verdes largos en la orilla.','Quién se esconde entre ellos.'],
+ ['💠','Camalote','Pontederia crassipes','planta','Nativa de Sudamérica','Planta flotante.','Flores lilas.'],
+ ['🤍','Saeta','Sagittaria montevidensis','planta','Nativa','Planta de bañado.','Hojas con forma de flecha.'],
+ ['🥬','Berro','Nasturtium officinale','planta','Introducida','Crece en agua baja. No lo comas del arroyo.','Florcitas blancas.'],
+ ['🌳','Sauce llorón','Salix babylonica','planta','Introducida','Árbol de ramas colgantes.','Si las ramas tocan el agua.'],
+ ['🌼','Acacia blanca','Robinia pseudoacacia','planta','Introducida','Árbol con racimos de flores blancas.','Espinas en las ramas.'],
+ ['🌵','Acacia negra','Gleditsia triacanthos','planta','Exótica invasora','Se expande y desplaza a las nativas.','Espinas grandes y ramificadas.'],
+ ['🌵','Cardo','Carduus','planta','Introducida invasora','Planta espinosa de origen europeo.','Flores violetas.']];
+let regs=[];try{regs=JSON.parse(localStorage.getItem('fogon-reg')||'[]')}catch(e){}
+const saveRegs=()=>{try{localStorage.setItem('fogon-reg',JSON.stringify(regs));return true}catch(e){return false}};
+/* Fotos del catálogo: primero la copia local (si se corrió el script), después la URL. Si fallan, queda la ilustración. */
+const FOTOS=[{"id":"coipo","nombreComun":"Coipo","nombreCientifico":"Myocastor coypus","categoria":"mamifero","archivoSugerido":"01_mamiferos_coipo.webp","url":"https://sarem-uploads.via418.com.ar/uploads/full/Myocastor%20coypus_Daniel%20Minsky%20(1).webp"},{"id":"zorro","nombreComun":"Zorro pampeano","nombreCientifico":"Lycalopex gymnocercus","categoria":"mamifero","archivoSugerido":"02_mamiferos_zorro.webp","url":"https://sarem-uploads.via418.com.ar/uploads/full/Lycalopex%20gymnocercus_Mauricio%20Rossanigo%20(1).webp"},{"id":"huron","nombreComun":"Hurón menor","nombreCientifico":"Galictis cuja","categoria":"mamifero","archivoSugerido":"03_mamiferos_huron.jpg","url":"https://www.ecoregistros.org/site/images/dataimages/2023/09/21/548727/ecorr-huron.jpg"},{"id":"gato_montes","nombreComun":"Gato montés","nombreCientifico":"Leopardus geoffroyi","categoria":"mamifero","archivoSugerido":"04_mamiferos_gato_montes.jpg","url":"https://sib.gob.ar/api/2.0.0/resized?filename=20120717101521_CL_Oncifelis_geoffroyi__Esteros_del_Ibera__28_09_2009_.jpg&size=700"},{"id":"peludo","nombreComun":"Peludo","nombreCientifico":"Chaetophractus villosus","categoria":"mamifero","archivoSugerido":"05_mamiferos_peludo.png","url":"https://fundacionfw.org.ar/wp-content/uploads/2020/06/peludo-1.png"},{"id":"mulita","nombreComun":"Mulita","nombreCientifico":"Dasypus hybridus","categoria":"mamifero","archivoSugerido":"06_mamiferos_mulita.jpg","url":"https://www.ecoregistros.org/site/images/dataimages/2016/01/30/135518/mulita.jpg"},{"id":"tuco_tuco","nombreComun":"Tuco tuco","nombreCientifico":"Ctenomys","categoria":"mamifero","archivoSugerido":"07_mamiferos_tuco_tuco.jpg","url":"https://upload.wikimedia.org/wikipedia/commons/1/16/Ctenomys_sericeus_216930243.jpg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"},{"id":"mojarrita","nombreComun":"Mojarrita","nombreCientifico":"Astyanax","categoria":"pez","archivoSugerido":"08_peces_mojarrita.png","url":"https://upload.wikimedia.org/wikipedia/commons/8/84/Astyanax_eremus.png?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"},{"id":"dientudo","nombreComun":"Dientudo","nombreCientifico":"Oligosarcus jenynsii","categoria":"pez","archivoSugerido":"09_peces_dientudo.jpg","url":"https://upload.wikimedia.org/wikipedia/commons/a/ac/Oligosarcus_jenynsii.jpg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"},{"id":"hornero","nombreComun":"Hornero","nombreCientifico":"Furnarius rufus","categoria":"ave","archivoSugerido":"10_aves_hornero.jpg","url":"https://upload.wikimedia.org/wikipedia/commons/6/6b/Flickr_-_Dario_Sanches_-_JO%C3%83O-DE-BARRO_%28Furnarius_rufus%29_%283%29.jpg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"},{"id":"benteveo","nombreComun":"Benteveo","nombreCientifico":"Pitangus sulphuratus","categoria":"ave","archivoSugerido":"11_aves_benteveo.jpg","url":"https://upload.wikimedia.org/wikipedia/commons/9/94/Great_kiskadee_%2870240%29.jpg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"},{"id":"tero","nombreComun":"Tero","nombreCientifico":"Vanellus chilensis","categoria":"ave","archivoSugerido":"12_aves_tero.jpg","url":"https://upload.wikimedia.org/wikipedia/commons/f/f2/Vanellus_chilensis_%28close-up-2%29.jpg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"},{"id":"chingolo","nombreComun":"Chingolo","nombreCientifico":"Zonotrichia capensis","categoria":"ave","archivoSugerido":"13_aves_chingolo.jpg","url":"https://upload.wikimedia.org/wikipedia/commons/0/0e/Zonotrichia_capensis_-Manizales%2C_Caldas%2C_Colombia-8-b.jpg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"},{"id":"zorzal","nombreComun":"Zorzal","nombreCientifico":"Turdus amaurochalinus","categoria":"ave","archivoSugerido":"14_aves_zorzal.jpg","url":"https://upload.wikimedia.org/wikipedia/commons/b/bf/Flickr_-_Dario_Sanches_-_SABI%C3%81-POCA_%28Turdus_amaurochalinus%29_%283%29.jpg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"},{"id":"calandria","nombreComun":"Calandria","nombreCientifico":"Mimus saturninus","categoria":"ave","archivoSugerido":"15_aves_calandria.jpg","url":"https://upload.wikimedia.org/wikipedia/commons/2/2d/Mimus_saturninus_-Piraju%2C_Brasil-8.jpg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"},{"id":"pirincho","nombreComun":"Pirincho","nombreCientifico":"Guira guira","categoria":"ave","archivoSugerido":"16_aves_pirincho.jpg","url":"https://sib.gob.ar/api/2.0.0/resized?filename=20110617131157_Guira_guira_Pirincho2.jpg&size=700"},{"id":"garza_blanca","nombreComun":"Garza blanca","nombreCientifico":"Ardea alba","categoria":"ave","archivoSugerido":"17_aves_garza_blanca.jpg","url":"https://avesdeperu.org/wp-content/uploads/2025/02/garza-blanca-grande.jpg"},{"id":"gallareta","nombreComun":"Gallareta","nombreCientifico":"Fulica armillata","categoria":"ave","archivoSugerido":"18_aves_gallareta.jpg","url":"https://www.reservacostanera.com.ar/wp-content/uploads/2010/12/galla-ligro-JST-2-2-17.jpg"},{"id":"chimango","nombreComun":"Chimango","nombreCientifico":"Milvago chimango","categoria":"ave","archivoSugerido":"19_aves_chimango.jpg","url":"https://upload.wikimedia.org/wikipedia/commons/f/f6/Chimango_caracara_%28Daptrius_chimango_temucoensis%29_female_Puerto_Varas.jpg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"},{"id":"carancho","nombreComun":"Carancho","nombreCientifico":"Caracara plancus","categoria":"ave","archivoSugerido":"20_aves_carancho.jpg","url":"https://upload.wikimedia.org/wikipedia/commons/a/ad/Schopfkarakara.jpg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"},{"id":"cotorra","nombreComun":"Cotorra","nombreCientifico":"Myiopsitta monachus","categoria":"ave","archivoSugerido":"21_aves_cotorra.jpg","url":"https://upload.wikimedia.org/wikipedia/commons/8/8f/Lora_Myiopsitta_en_un_sauce_de_Uruguay.jpg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"},{"id":"lechucita","nombreComun":"Lechucita","nombreCientifico":"Athene cunicularia","categoria":"ave","archivoSugerido":"22_aves_lechucita.jpg","url":"https://upload.wikimedia.org/wikipedia/commons/5/5e/Athene_cunicularia_-near_Goiania%2C_Goias%2C_Brazil-8_edit.jpg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"},{"id":"picaflor","nombreComun":"Picaflor","nombreCientifico":"Chlorostilbon lucidus","categoria":"ave","archivoSugerido":"23_aves_picaflor.jpg","url":"https://upload.wikimedia.org/wikipedia/commons/4/45/Chlorostilbon_lucidus_lucidus%2C_Calle_Avaroa%2C_Santa_Cruz%2C_Bolivia_2.jpg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"},{"id":"tijereta","nombreComun":"Tijereta","nombreCientifico":"Tyrannus savana","categoria":"ave","archivoSugerido":"24_aves_tijereta.jpg","url":"https://upload.wikimedia.org/wikipedia/commons/d/df/Flickr_-_Dario_Sanches_-_TESOURINHA_%28Tyrannus_savana%29_%281%29.jpg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"},{"id":"chaja","nombreComun":"Chajá","nombreCientifico":"Chauna torquata","categoria":"ave","archivoSugerido":"25_aves_chaja.jpg","url":"https://upload.wikimedia.org/wikipedia/commons/a/a2/At_Possa_da_Londra_in_the_Brazilian_Patanal_%28105m%29_-_the_weird_looking_Southern_Screamer_%28Chauna_torquata%29_-_%2824213807344%29.jpg?utm_source=es.wikipedia.org&utm_campaign=index&utm_content=original"}];
+const fotoDe=sci=>FOTOS.find(f=>f.nombreCientifico===sci);
+function ilustracion(nombre,categoria){const i={mamifero:'🐾',pez:'🐟',ave:'🪶',planta:'🌿',anfibio:'🐸'}[categoria]||'🌿';
+ return `<svg viewBox="0 0 120 90" role="img" aria-label="${nombre}, sin foto"><rect width="120" height="90" fill="#cfe3b4"/><path d="M0 70q30-22 60-4t60-8v32H0z" fill="#6fae4f"/><text x="60" y="38" font-size="26" text-anchor="middle">${i}</text><text x="60" y="68" font-size="10" font-weight="700" text-anchor="middle" fill="#1c2b24">${nombre}</text><text x="60" y="81" font-size="8" text-anchor="middle" fill="#1c2b24">${categoria}</text></svg>`}
+const tryImg=src=>new Promise(res=>{const img=new Image();img.referrerPolicy='no-referrer';const t=setTimeout(()=>res(null),10000);img.onload=()=>{clearTimeout(t);res(img)};img.onerror=()=>{clearTimeout(t);res(null)};img.src=src});
+async function fill(box){const f=fotoDe(box.dataset.sci);if(!f)return;const img=await tryImg('assets/fauna/'+f.archivoSugerido)||await tryImg(f.url);if(!img||!box.isConnected)return;img.alt=f.nombreComun;box.textContent='';box.append(img)}
+const slot=e=>{const mine=regs.find(r=>r.n===e[1]&&r.photo);if(mine)return `<div class="ph"><img src="${mine.photo}" alt="Mi foto de ${e[1]}"></div>`;const f=fotoDe(e[2]);return `<div class="ph"${f?` data-sci="${e[2]}"`:''}>${ilustracion(e[1],f?f.categoria:e[3]==='planta'?'planta':'anfibio')}</div>`};
+function especies(sec,group='animal'){
+ sec.innerHTML=`<div class="row"><button data-g="animal" aria-pressed="${group==='animal'}">🦫 Animales</button><button data-g="planta" aria-pressed="${group==='planta'}">🌿 Plantas</button><button data-g="cuaderno" aria-pressed="${group==='cuaderno'}">📒 Mi cuaderno (${regs.length})</button></div><div id="list" class="stack"></div>`;
+ sec.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>especies(sec,b.dataset.g));
+ const list=$('#list');
+ if(group==='cuaderno'){
+  const text=regs.map(r=>`${r.date} | ${r.n} | ${r.place} | cantidad ${r.qty} | ${r.note}`).join('\n');
+  list.innerHTML=regs.length?`<button id="cp">Copiar mis registros</button><p id="cm" class="soft"></p>${regs.map((r,i)=>`<section class="card stack"><b>${esc(r.n)}</b><p>📅 ${r.date} · 📍 ${esc(r.place)} · 🔢 ${r.qty}</p>${r.note?`<p>${esc(r.note)}</p>`:''}${r.photo?`<img src="${r.photo}" alt="Mi foto">`:''}<button data-del="${i}">Borrar</button></section>`).join('')}<pre id="tx" style="white-space:pre-wrap">${esc(text)}</pre>`:'<p class="card">Todavía no hay registros. Abrí una ficha y anotá lo que veas.</p>';
+  list.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.sure){regs.splice(+b.dataset.del,1);saveRegs();especies(sec,'cuaderno')}else{b.dataset.sure=1;b.textContent='Tocá otra vez para borrar'}});
+  const cp=$('#cp');if(cp)cp.onclick=()=>{const fail=()=>{getSelection().selectAllChildren($('#tx'));$('#cm').textContent='Mantené apretado para copiar.'};navigator.clipboard?navigator.clipboard.writeText(text).then(()=>$('#cm').textContent='Copiado.',fail):fail()};return}
+ list.innerHTML=`<div class="opts">${ESPECIES.map((e,i)=>e[3]!==group?'':`<button class="spec" data-e="${i}">${slot(e)}<b>${e[1]}</b>${regs.some(r=>r.n===e[1])?' ✅':''}</button>`).join('')}</div><p class="soft">Especies según la reseña de Fundación Azara, más otras aves comunes de la región. Los nombres científicos son los habituales para la zona y no están confirmados en el lugar.</p>`;
+ list.querySelectorAll('.ph[data-sci]').forEach(fill);
+ list.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>ficha(sec,+b.dataset.e));
+}
+function ficha(sec,i){
+ const e=ESPECIES[i],[ic,n,sci,group,origin,desc,look]=e,q=encodeURIComponent(sci||'rana pampeana');
+ sec.innerHTML=`<button id="back">⬅️ Volver</button><section class="card stack">${slot(e)}<h3>${ic} ${n}</h3>${sci?`<p><i>${sci}</i></p>`:''}<p>🏷️ ${origin}</p><p>${desc}</p><p>🔎 <b>Qué observar:</b> ${look}</p><p class="soft" id="cred"></p><a href="https://commons.wikimedia.org/w/index.php?search=${q}" target="_blank" rel="noopener">📸 Ver fotos reales en Wikimedia Commons</a></section>
+ <form id="rf" class="card stack"><h3>📝 Registrar observación</h3><label>Fecha<input type="date" id="rd" required></label><label>Lugar<select id="rp">${[...POSTAS.map(p=>p[1]),'Otro lugar'].map(p=>`<option>${p}</option>`).join('')}</select></label><label>Cantidad<input type="number" id="rq" min="1" value="1" required></label><label>¿Qué viste?<textarea id="rn" placeholder="Comportamiento, color, huellas, flores…"></textarea></label><label>Mi foto (opcional)<input type="file" accept="image/*" id="ri"></label><button class="go">Guardar registro</button><p id="msg" aria-live="polite"></p></form>`;
+ $('#rd').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ $('#back').onclick=()=>especies(sec,group);
+ const box=sec.querySelector('.ph[data-sci]');if(box){fill(box);const f=fotoDe(sci);$('#cred').innerHTML=`Fuente de la foto: <a href="${f.url}" target="_blank" rel="noopener">${new URL(f.url).hostname}</a>`}
+ let photo='';$('#ri').onchange=()=>{const f=$('#ri').files[0];if(!f)return;shrink(f,d=>photo=d)};
+ $('#rf').onsubmit=ev=>{ev.preventDefault();regs.unshift({n,date:$('#rd').value,place:$('#rp').value,qty:Math.max(1,+$('#rq').value||1),note:$('#rn').value.trim(),photo});
+  const ok=saveRegs();if(group==='animal')toast('✨ Figurita pegada: '+n);add(10);if(regs.length>=5)badge('naturalista');ficha(sec,i);$('#msg').innerHTML=`<span class="ok">Registrado, +10</span>${ok?'':' No hay espacio: se borrará al cerrar.'}`};
+}
+function shrink(file,done){const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,640/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);done(cv.toDataURL('image/jpeg',.7))};img.onerror=()=>toast('No se pudo leer esa imagen.');img.src=url}
+
+/* ===== álbum de figuritas ===== */
+const owned=n=>(S.stickers||[]).includes(n)||(S.seen||[]).includes(n)||regs.some(r=>r.n===n);
+const paste=n=>{if(!owned(n)){S.stickers=[...(S.stickers||[]),n];save();toast('✨ Nueva figurita: '+n)}};
+function album(sec,fresh){
+ const all=ESPECIES.filter(e=>e[3]==='animal'),have=all.filter(e=>owned(e[1])).length,packs=Math.max(0,Math.floor(S.pts/50)-(S.opened||0));
+ if(have===all.length)badge('album');
+ sec.innerHTML=`<section class="card stack"><h3>📖 Álbum del Arroyo Balta</h3><p>${have} de ${all.length} figuritas</p><div class="bar"><i style="width:${100*have/all.length}%"></i></div>
+ <button class="go" id="pack" ${packs&&have<all.length?'':'disabled'}>🎁 Abrir sobre (${packs})</button><p class="soft">Ganás un sobre cada 50 puntos. También se pegan al registrar un animal, marcar "La vi" o acertar en ¿Quién soy?</p></section>
+ <div class="album">${all.map((e,i)=>owned(e[1])?`<figure class="fig${e[1]===fresh?' new':''}">${slot(e)}<figcaption>${i+1}. ${e[1]}</figcaption></figure>`:`<figure class="fig empty"><div class="ph">${i+1}</div><figcaption>¿?</figcaption></figure>`).join('')}</div>`;
+ sec.querySelectorAll('.ph[data-sci]').forEach(fill);
+ $('#pack').onclick=()=>{const e=pick(all.filter(e=>!owned(e[1])));S.opened=(S.opened||0)+1;paste(e[1]);good(true);album(sec,e[1])};
+}
+
+/* ===== Arroyo Balta ===== */
+const POSTAS=[
+ ['🏠','Centro de Interpretación',60,262,'La reserva municipal tiene unas 54 hectáreas, con entrada libre y gratuita.','¿Cuál es la primera regla del explorador en la reserva?',['Respetar y cuidar el lugar','Llevarse un recuerdo','Dar de comer a los animales'],'Saluden al lugar en silencio y escuchen durante 30 segundos.'],
+ ['⛰️','Los montículos',92,178,'Hacia 2001 se excavó tierra para la Ruta 5. Los montículos miden unos 7 metros.','¿Para qué se sacó la tierra?',['Para rellenar la Ruta 5','Para hacer una pileta','Para plantar trigo'],'Describan el paisaje usando tres sentidos.'],
+ ['🦴','Rincón de los fósiles',68,86,'En las excavaciones aparecieron fósiles, entre ellos de gliptodontes.','¿Qué animal prehistórico apareció?',['Gliptodonte','Pingüino','Jirafa'],'Imiten cómo caminaría un gliptodonte.'],
+ ['🦫','Laguna grande',190,110,'En la laguna mayor vive el coipo, al que mal se llama nutria.','¿Quién vive todo el año en la laguna grande?',['El coipo','El delfín','El yacaré'],'Cuenten en silencio cuántas aves ven sobre el agua.'],
+ ['🔭','Mirador de aves',176,204,'Se citan garzas, patos y gallaretas en las aguas de la reserva.','¿Cuál de estas es un ave de laguna?',['Gallareta','Hornero','Picaflor'],'Elijan un ave y anoten color, tamaño y qué estaba haciendo.'],
+ ['🌳','Bosque del arroyo',262,166,'El arroyo Balta recorre unos 700 m del lado este, con bosque en sus orillas.','¿Cómo se llama el bosque que crece junto a un río?',['Bosque en galería','Selva de cactus','Bosque polar'],'Busquen 3 hojas diferentes caídas y devuélvanlas al suelo.'],
+ ['🌉','Puente del ferrocarril',266,58,'El puente del Ferrocarril Sarmiento es uno de los hitos del predio. Florentino Ameghino estudió este arroyo.','¿Qué científico investigó en el arroyo Balta?',['Florentino Ameghino','Albert Einstein','Marie Curie'],'Armen el grito de su patrulla con un sonido del Balta.']];
+let photos={};try{photos=JSON.parse(localStorage.getItem('fogon-fotos')||'{}')}catch(e){}
+function balta(){
+ const done=S.balta||[];
+ view(`<h2>🌿 Exploradores del Arroyo Balta</h2><div class="row"><button data-t="plano" class="go">🗺️ Plano</button><button data-t="fauna">🦫 Fauna y flora</button><button data-t="info">ℹ️ Visitar</button><button data-t="figus">📖 Álbum</button><button data-t="album">📷 Fotos</button></div><div id="sec" class="stack"></div>`);
+ const sec=$('#sec');
+ const tabs={
+  plano(){sec.innerHTML=`<p class="soft">Tocá las postas en orden. ${done.length} de ${POSTAS.length} cumplidas. Es un plano de juego, sin escala.</p>
+   <svg class="map" viewBox="0 0 320 300" role="group" aria-label="Plano de la reserva"><rect width="320" height="300" rx="14" fill="#bfdf98"/><path d="M290 0q-28 60-6 120t-14 180" fill="none" stroke="#3b9ac4" stroke-width="15"/><ellipse cx="180" cy="105" rx="52" ry="32" fill="#5fb6d9"/><ellipse cx="140" cy="200" rx="24" ry="17" fill="#5fb6d9"/><ellipse cx="215" cy="240" rx="28" ry="18" fill="#5fb6d9"/><path d="M40 190l34-52 34 52zM70 150l30-40 28 40z" fill="#b08a5a"/><path d="M0 286h320" stroke="#666" stroke-width="12"/><text x="14" y="290" font-size="10" fill="#fff">RUTA 5</text><path d="M200 46h120" stroke="#5b4636" stroke-width="7" stroke-dasharray="4 3"/>
+   <g font-size="15">${['🌳','🌲','🌳','🌿','🌳','🌾'].map((t,i)=>`<text x="${[250,300,238,30,304,120][i]}" y="${[120,200,210,40,90,40][i]}">${t}</text>`).join('')}</g>
+   <path d="M${POSTAS.map(p=>p[2]+' '+p[3]).join('L')}" fill="none" stroke="#8a4b12" stroke-width="3" stroke-dasharray="6 5"/>
+   ${POSTAS.map((p,i)=>`<g class="post" data-i="${i}" tabindex="0" role="button" aria-label="${p[1]}"><circle cx="${p[2]}" cy="${p[3]}" r="19" fill="${done.includes(i)?'#2e7d4f':i===done.length?'#e8772e':'#fff6dc'}" stroke="#5b3a14" stroke-width="2"/><text x="${p[2]}" y="${p[3]+6}" font-size="18" text-anchor="middle">${done.includes(i)?'✅':p[0]}</text></g>`).join('')}
+   <text id="walker" font-size="24" text-anchor="middle" style="transition:transform .9s;transform:translate(${POSTAS[Math.max(0,done.length-1)][2]}px,${POSTAS[Math.max(0,done.length-1)][3]-18}px)">🚶</text></svg><div id="post" class="stack" aria-live="polite"></div>
+   ${done.length?'<button id="again">Recorrer de nuevo</button>':''}`;
+   const open=i=>{const box=$('#post');if(i>done.length){box.innerHTML=`<p>🔒 Primero llegá a: ${POSTAS[done.length][1]}.</p>`;return}
+    const p=POSTAS[i];$('#walker').style.transform=`translate(${p[2]}px,${p[3]-18}px)`;tone([400,500,600]);
+    box.innerHTML=`<section class="card stack"><h3>${p[0]} ${p[1]}</h3><p>${p[4]}</p><p><b>${p[5]}</b></p>${shuffle(p[6]).map(o=>`<button data-o="${o}">${o}</button>`).join('')}<p id="msg"></p></section>`;
+    box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(b.dataset.o!==p[6][0]){b.classList.add('wrong');$('#msg').innerHTML='<span class="bad">No es esa. Releé la información.</span>';return}
+     box.querySelectorAll('[data-o]').forEach(x=>x.disabled=true);b.classList.add('right');
+     $('#msg').innerHTML=`<span class="ok">¡Bien!</span><br>🎯 <b>Desafío:</b> ${p[7]}<br><br><button class="go" id="fin">Desafío cumplido</button>`;
+     $('#fin').onclick=()=>{if(!done.includes(i)){S.balta=[...done,i];add(15)}else S.balta=done;save();good(true);if(S.balta.length===POSTAS.length)badge('balta');balta()}});
+    box.scrollIntoView({behavior:'smooth',block:'nearest'})};
+   sec.querySelectorAll('.post').forEach(g=>{g.onclick=()=>open(+g.dataset.i);g.onkeydown=e=>{if(e.key==='Enter')open(+g.dataset.i)}});
+   const a=$('#again');if(a)a.onclick=()=>{S.balta=[];save();balta()}},
+  fauna(){especies(sec)},
+  figus(){album(sec)},
+  info(){sec.innerHTML=`<section class="card stack"><p>📍 Autopista 5, km 85, junto al peaje de Olivera.</p><p>🕘 Lunes a viernes 9 a 14 h. Fines de semana 14 a 18 h.</p><p>🎟️ Libre y gratuita. Los grupos coordinan antes.</p><p>☎️ Turismo de Mercedes: 0810-333-0997</p><p class="soft">Datos del sitio municipal. Confirmalos antes de ir.</p></section>
+   <section class="card stack"><h3>Decálogo corto del explorador</h3><p>🥾 Caminá por los senderos.</p><p>🤫 Hablá bajo para ver más fauna.</p><p>🗑️ Volvé con toda tu basura.</p><p>🚫 No juntes plantas ni animales.</p><p>🧑‍🤝‍🧑 Andá siempre con un adulto, sobre todo cerca del agua.</p></section>`},
+  album(){sec.innerHTML=`<p class="soft">Sumá fotos reales que saquen en la reserva. Quedan solo en este equipo.</p>${POSTAS.map((p,i)=>`<section class="card stack"><h3>${p[0]} ${p[1]}</h3>${photos[i]?`<img src="${photos[i]}" alt="Foto de ${p[1]}" style="border-radius:10px">`:''}<label>${photos[i]?'Cambiar foto':'Agregar foto'}<input type="file" accept="image/*" data-ph="${i}"></label></section>`).join('')}<p id="msg"></p>`;
+   sec.querySelectorAll('[data-ph]').forEach(inp=>inp.onchange=()=>{const f=inp.files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
+    img.onload=()=>{const k=Math.min(1,720/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);photos[inp.dataset.ph]=cv.toDataURL('image/jpeg',.7);
+     try{localStorage.setItem('fogon-fotos',JSON.stringify(photos))}catch(e){toast('No hay espacio para guardar. La foto se verá hasta que cierres.')}if(sec.isConnected)tabs.album()};
+    img.onerror=()=>toast('No se pudo leer esa imagen.');img.src=url})}};
+ on('[data-t]',b=>{app.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('go',x===b));tabs[b.dataset.t]()});
+ tabs.plano();
+}
+
+const PAGES={base,taller,juegos,balta,campa,aves,claves};
+function route(){keyMove=null;stop();timers.forEach(clearTimeout);timers=[];
+ const k=PAGES[location.hash.slice(1)]?location.hash.slice(1):'base';
+ document.querySelectorAll('#nav a').forEach(a=>a.hash==='#'+k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ PAGES[k]()}
+$('#nav').onclick=e=>{const a=e.target.closest('a');if(a&&a.hash===location.hash)route()};
+addEventListener('hashchange',route);route();
+</script>
